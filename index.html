@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>閲覧ページ</title>
+
+  <!-- 検索に載せにくくする（完全ではない） -->
+  <meta name="robots" content="noindex, nofollow" />
+
+  <style>
+    :root { --radius: 16px; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN",
+                   "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+      background: #f6f7fb;
+      color:#111;
+    }
+    .wrap{
+      min-height:100dvh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .card{
+      width:min(520px, 100%);
+      background:#fff;
+      border-radius: calc(var(--radius) + 4px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+      padding:20px;
+    }
+    h1{
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    p{
+      margin: 0 0 14px;
+      font-size: 14px;
+      color:#444;
+      line-height:1.6;
+    }
+    label{
+      display:block;
+      font-size: 13px;
+      margin: 12px 0 6px;
+      color:#333;
+      font-weight:600;
+    }
+    input{
+      width:100%;
+      box-sizing:border-box;
+      padding: 14px 12px;
+      border-radius: var(--radius);
+      border: 1px solid #d8dbe6;
+      font-size: 16px; /* iOSのズーム防止 */
+      outline:none;
+    }
+    input:focus{
+      border-color:#6b77ff;
+      box-shadow: 0 0 0 4px rgba(107,119,255,.15);
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      margin-top: 12px;
+      align-items:center;
+    }
+    button{
+      appearance:none;
+      border:0;
+      border-radius: var(--radius);
+      padding: 14px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor:pointer;
+    }
+    .primary{
+      background:#111;
+      color:#fff;
+      flex:1;
+    }
+    .secondary{
+      background:#eef0f7;
+      color:#111;
+      white-space:nowrap;
+    }
+    .msg{
+      margin-top: 10px;
+      font-size: 13px;
+      color:#c01818;
+      min-height: 1.3em;
+    }
+    .gate{
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #eef0f3;
+      display:none;
+    }
+    .linkbtn{
+      display:block;
+      text-align:center;
+      text-decoration:none;
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      background:#2b5cff;
+      color:#fff;
+    }
+    .hint{
+      margin-top: 10px;
+      font-size: 12px;
+      color:#666;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>閲覧用パスワード</h1>
+      <p>パスワードを入力すると、採用ページへ進むボタンが表示されます。</p>
+
+      <form id="pwForm" autocomplete="off">
+        <label for="pw">パスワード</label>
+        <input id="pw" type="password" inputmode="text" placeholder="入力してください" />
+
+        <div class="row">
+          <button class="primary" type="submit">確認</button>
+          <button class="secondary" type="button" id="toggle">表示</button>
+        </div>
+
+        <div class="msg" id="msg"></div>
+
+        <div class="gate" id="gate">
+          <a class="linkbtn" href="recruit.html" rel="nofollow">recruit.htmlへ進む</a>
+          <div class="hint">これはテスト目的です</div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ★簡易ゲート：ソースを見られると突破され得ます
+    const CORRECT = "@PB1A1225";
+
+    const form = document.getElementById("pwForm");
+    const pw = document.getElementById("pw");
+    const msg = document.getElementById("msg");
+    const gate = document.getElementById("gate");
+    const toggle = document.getElementById("toggle");
+
+    // すでに通過済みならボタン表示（同一端末/同一ブラウザ）
+    if (localStorage.getItem("passed") === "1") {
+      gate.style.display = "block";
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = pw.value;
+
+      if (v === CORRECT) {
+        msg.textContent = "";
+        gate.style.display = "block";
+        localStorage.setItem("passed", "1");
+        pw.value = "";
+      } else {
+        gate.style.display = "none";
+        localStorage.removeItem("passed");
+        msg.textContent = "パスワードが違います。";
+      }
+    });
+
+    toggle.addEventListener("click", () => {
+      const isPw = pw.type === "password";
+      pw.type = isPw ? "text" : "password";
+      toggle.textContent = isPw ? "非表示" : "表示";
+      pw.focus();
+    });
+  </script>
+</body>
+</html>
